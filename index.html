@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lovely Todo App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffc1cc, #ff9eb5, #ffb6c1);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 25px;
+      padding: 35px;
+      box-shadow: 0 8px 30px rgba(255, 105, 180, 0.3);
+      width: 100%;
+      max-width: 480px;
+      transition: transform 0.2s ease;
+    }
+
+    .container:hover {
+      transform: scale(1.01);
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff5c8d;
+      margin-bottom: 25px;
+      font-size: 2.3em;
+      letter-spacing: 1px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px;
+      border: 2px solid #ffd6e0;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #ff5c8d;
+    }
+
+    button {
+      background: #ff5c8d;
+      border: none;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #ff3f7a;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    .todo-item {
+      background: #ffe5ec;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .todo-item:hover {
+      background: #ffd1dc;
+      transform: translateY(-2px);
+    }
+
+    .todo-item.completed span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .delete-btn {
+      background: #ff7b9c;
+      border: none;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .delete-btn:hover {
+      background: #ff4f7c;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+      font-size: 17px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 14px;
+      color: #ff5c8d;
+      background: #fff0f5;
+      border-radius: 12px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌸 Lovely Todo</h1>
+    <div class="input-group">
+      <input type="text" id="todoInput" placeholder="Tulis tugas kamu di sini..." />
+      <button onclick="addTodo()">Tambah</button>
+    </div>
+
+    <ul id="todoList">
+      <div class="empty-state">Belum ada tugas~ Yuk tambah satu 💕</div>
+    </ul>
+
+    <div class="footer">
+      🐳 Berjalan di dalam Docker Container ✨
+    </div>
+  </div>
+
+  <script>
+    let todos = [];
+
+    function addTodo() {
+      const input = document.getElementById("todoInput");
+      const text = input.value.trim();
+
+      if (text) {
+        todos.push({ id: Date.now(), text, completed: false });
+        input.value = "";
+        renderTodos();
+      }
+    }
+
+    function toggleTodo(id) {
+      todos = todos.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      );
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter((todo) => todo.id !== id);
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const list = document.getElementById("todoList");
+
+      if (todos.length === 0) {
+        list.innerHTML =
+          '<div class="empty-state">Belum ada tugas~ Yuk tambah satu 💕</div>';
+        return;
+      }
+
+      list.innerHTML = todos
+        .map(
+          (todo) => `
+        <li class="todo-item ${todo.completed ? "completed" : ""}" onclick="toggleTodo(${todo.id})">
+          <span>${todo.text}</span>
+          <button class="delete-btn" onclick="event.stopPropagation(); deleteTodo(${todo.id})">Hapus</button>
+        </li>
+      `
+        )
+        .join("");
+    }
+
+    document
+      .getElementById("todoInput")
+      .addEventListener("keypress", (e) => {
+        if (e.key === "Enter") addTodo();
+      });
+  </script>
+</body>
+</html>
